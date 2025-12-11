@@ -322,7 +322,7 @@ public class Quiz implements ActionListener {
    };
    // game state variables
    int randomNumber ;
-List<Integer> did = new ArrayList<>();
+List<Integer> did = new ArrayList<>();//storing asked questions
    char guess ; // user guess
    char answer ; // current answer
    int index ; // current question index
@@ -366,6 +366,7 @@ List<Integer> did = new ArrayList<>();
             int[] progress = ProgressManager.loadProgress(userName);
             index = progress[0];
             correct_guesses = progress[1];
+            did = ProgressManager.loadDid(userName);
         }
 
         // window settings
@@ -379,7 +380,7 @@ List<Integer> did = new ArrayList<>();
         frame.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
             public void windowClosing(java.awt.event.WindowEvent e) {
-                ProgressManager.saveProgress(userName, index, correct_guesses);
+                ProgressManager.saveProgress(userName, index, correct_guesses, did);
             }
         });
 
@@ -526,20 +527,21 @@ List<Integer> did = new ArrayList<>();
         nextQuestion();
    }
    public void nextQuestion() {
-if(index >= total_questions){
+if(did.size() >= total_questions){
     results();
+    return;
 
 }
 else {
-    textfield.setText("Question " + (index + 1) + " of " + total_questions);
+ textfield.setText("Question " + (index + 1) + " of " + total_questions);
     if(did.isEmpty()){
         Random random = new Random();
-        randomNumber = random.nextInt(3);
+        randomNumber = random.nextInt(total_questions);
     }
     else{
         while (did.contains(randomNumber)){
             Random random = new Random();
-            randomNumber = random.nextInt(3);
+            randomNumber = random.nextInt(total_questions);
         }
     }
     did.add(randomNumber);
@@ -658,7 +660,7 @@ public void actionPerformed(ActionEvent e) {
         pause.setRepeats(false);
         pause.start();
         // Save progress after each question
-        ProgressManager.saveProgress(userName, index + 1, correct_guesses);
+        ProgressManager.saveProgress(userName, index + 1, correct_guesses, did);
     }
 
     public void results(){
